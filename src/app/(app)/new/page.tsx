@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { getConnectedAccount } from "@/lib/server/account";
-import { instagramMode } from "@/lib/server/env";
+import { getConnectedAccount, instagramMode } from "@/lib/server/account";
 import { NewGiveawayForm } from "./NewGiveawayForm";
 
 export const metadata = { title: "New giveaway" };

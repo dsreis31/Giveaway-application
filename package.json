@@ -9,7 +9,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "setup": "node scripts/setup.mjs",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "local": "node scripts/local.mjs"
   },
   "repository": {
     "type": "git",

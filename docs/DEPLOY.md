@@ -1,4 +1,7 @@
-# Putting the app online
+# Putting the app online (optional)
+
+> You don't need this: the app is set up to run privately on your computer (see README).
+> This page is only for the future, if you ever want it reachable from your phone or anywhere.
 
 The app is one Node.js server plus one SQLite file. Any host that runs a Docker image **and keeps a
 persistent disk** works. Serverless hosts that wipe the disk (e.g. Vercel) are **not** suitable,

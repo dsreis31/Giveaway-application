@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { listGiveaways, getDrawResult } from "@/lib/server/giveaways";
-import { getConnectedAccount } from "@/lib/server/account";
-import { instagramMode } from "@/lib/server/env";
+import { getConnectedAccount, instagramMode } from "@/lib/server/account";
 import { Avatar, DemoChip, MediaThumb, Stat, StatusChip, formatDate, mediaLabel } from "@/components/ui";
 
 export default async function Dashboard() {
@@ -30,7 +29,7 @@ export default async function Dashboard() {
           <div className="card card-pad row-between">
             <div>
               <div className="h2">Connect Instagram to begin</div>
-              <p className="muted mt-1">Sign in with your Instagram professional account so the app can read comments on your posts.</p>
+              <p className="muted mt-1">Paste an access token from your Meta app so the app can read comments on your posts.</p>
             </div>
             <Link href="/settings" className="btn btn-accent">Connect Instagram</Link>
           </div>

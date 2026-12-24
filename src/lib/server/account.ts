@@ -1,7 +1,7 @@
 import "server-only";
 import { getDb } from "./db";
 import { decryptSecret, encryptSecret } from "./crypto";
-import { env, instagramMode } from "./env";
+import { credentialsConfigured, demoForced, env, type InstagramMode } from "./env";
 import { InstagramGraphClient } from "@/lib/instagram/graph-client";
 import { DemoInstagramSource } from "@/lib/instagram/demo-source";
 import { InstagramApiError } from "@/lib/instagram/errors";
@@ -128,7 +128,17 @@ export async function getAccessToken(): Promise<string> {
   return token;
 }
 
-/** The data source for new giveaways: the official API when configured, otherwise demo data. */
+/**
+ * "live" once an Instagram account is connected (by pasted token or sign-in) or app credentials
+ * are configured; otherwise "demo": clearly-labelled sample data that never touches Instagram.
+ */
+export function instagramMode(): InstagramMode {
+  if (demoForced()) return "demo";
+  if (credentialsConfigured()) return "live";
+  return row() ? "live" : "demo";
+}
+
+/** The data source for new giveaways: the official API when connected, otherwise demo data. */
 export async function getInstagramSource(): Promise<InstagramSource> {
   if (instagramMode() === "demo") return new DemoInstagramSource();
   return new InstagramGraphClient({ accessToken: await getAccessToken(), version: env.graphVersion });

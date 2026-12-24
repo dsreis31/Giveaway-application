@@ -109,14 +109,20 @@ export class InstagramGraphClient implements InstagramSource {
   }
 
   async getProfile(): Promise<IgProfile> {
-    const me = await this.request<{
+    type Me = {
       user_id?: string | number;
       id?: string;
       username: string;
       name?: string;
       account_type?: string;
       profile_picture_url?: string;
-    }>(this.buildUrl("me", { fields: "user_id,username,name,account_type,profile_picture_url" }));
+    };
+    // Meta's "Get started" example shows /me wrapped as {"data":[{...}]}; other pages show a flat object. Accept both.
+    const raw = await this.request<Me | { data: Me[] }>(
+      this.buildUrl("me", { fields: "user_id,username,name,account_type,profile_picture_url" }),
+    );
+    const me: Me | undefined = "data" in raw && Array.isArray(raw.data) ? raw.data[0] : (raw as Me);
+    if (!me?.username) throw new InstagramApiError("Instagram did not return the account's username.", { kind: "bad_request" });
     return {
       userId: String(me.user_id ?? me.id),
       username: me.username,

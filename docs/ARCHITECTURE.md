@@ -23,8 +23,9 @@ The app uses the **Instagram API with Instagram Login** (Business Login for Inst
 `graph.instagram.com`. It does not use the older Facebook Login permissions (`instagram_basic`,
 `pages_read_engagement`, …), which are a different product.
 
-Facts confirmed from Meta's documentation pages (developers.facebook.com, via search excerpts; the
-site itself is blocked from this build environment, so pages could not be read in full):
+Facts confirmed from Meta's documentation (first via search excerpts, then on 24 Dec 2026 by
+reading the pages themselves: Instagram Platform overview, Create a Meta app, Get started, Business
+Login, IG Comment and IG Media Comments references):
 
 - Scopes: `instagram_business_basic`, `instagram_business_manage_comments`. These replaced the old
   `business_*` scope names, which were deprecated on 27 January 2025.
@@ -43,12 +44,19 @@ site itself is blocked from this build environment, so pages could not be read i
 - `comments_count` on the media includes replies and excludes the caption.
 - **Standard Access** is enough for accounts you own or manage. Advanced Access (App Review +
   Business Verification) is only needed to serve other people's accounts. → No App Review for this app.
+- Comment `from` = `{ id, username }`, where `id` is the commenter's **Instagram-scoped ID (IGSID)**:
+  a stable per-account identifier, used as the dedupe key.
+- **App Dashboard "Generate token" tokens are long-lived, valid 60 days** (login-flow tokens are
+  short-lived, 1 hour). Current API version in Meta's examples: **v27.0** (the app's default).
+- Meta's *Get started* example shows `/me` wrapped as `{"data":[{…}]}`; other pages show a flat
+  object. The client accepts both.
+- Meta app setup: use case **Other** → app type **Business** → add the **Instagram** product
+  ("API setup with Instagram login"); the Instagram account added for tokens must be public.
 
 Not confirmed from the docs (handled defensively in code, flagged here so nobody treats them as fact):
 
-- Whether the comment `from { id, username }` field is returned for Instagram-Login tokens. The
-  client asks for it; if Instagram rejects the field, it retries without it and dedupes by
-  normalised username (and says so on screen).
+- That `from` is always returned under Standard Access. If Instagram rejects the field, the client
+  retries without it and dedupes by normalised username (and says so on screen).
 - **Commenter profile pictures are not available** from the comments endpoint (only the username).
   The app shows tasteful monogram avatars instead of pretending.
 - Exact rate-limit numbers. The client retries with back-off on rate-limit errors (codes 4, 17, 32,
@@ -112,6 +120,14 @@ public randomness beacon or commit-reveal seed; a possible future upgrade).
 
 ## 5. Security
 
+**Local install (the default for @diogoscents):** `Start Giveaway Manager.bat` → `scripts/local.mjs`
+starts the server on **127.0.0.1 only** with `LOCAL_ONLY=1`, so other devices can't connect and no
+password is required. `src/proxy.ts` additionally rejects any request whose `Host` isn't
+localhost/127.0.0.1, which blocks DNS-rebinding attacks from malicious websites. The Instagram
+connection is made by pasting a Dashboard token, so no app secret is stored at all.
+
+**If ever put online:**
+
 - Whole app behind `APP_PASSWORD`; session = HMAC-signed, httpOnly, SameSite=Lax cookie (Secure in
   production); login brute-force brake; production refuses to run unlocked.
 - Every API route checks the session; state-changing requests also check the `Origin` header.
@@ -128,7 +144,7 @@ public randomness beacon or commit-reveal seed; a possible future upgrade).
 | Phase | Status |
 |---|---|
 | 1. Design system, dashboard, navigation, responsive UI | Done. Checked at 1360 px and on iPhone 14 size |
-| 2. Instagram OAuth + official API | Built and unit-tested against simulated Meta responses. **Not yet run against the real API**: needs your Meta app credentials |
+| 2. Instagram connection + official API | Local mode: pasted Dashboard token (no app secret). OAuth sign-in kept for an online install. Unit-tested against simulated Meta responses matching the current docs. **Not yet run against the real API**: needs your Meta app + token |
 | 3. Comment retrieval, pagination, normalisation, dedupe | Done (comment + reply pagination, `from` fallback, missing-comment warnings) |
 | 4. Eligibility filters + participant management | Done (table, search, filters, per-person comment history, CSV) |
 | 5. Secure random drawing engine | Done (crypto.randomInt, chi-square uniformity tests) |

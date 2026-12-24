@@ -14,7 +14,8 @@ export const SESSION_COOKIE = "dsgm_session";
 const SESSION_DAYS = 14;
 
 export function passwordRequired(): boolean {
-  return env.isProduction || env.appPassword !== null;
+  if (env.appPassword !== null) return true;
+  return env.isProduction && !env.localOnly; // local-only (127.0.0.1) installs may run without one
 }
 
 export function createSessionValue(now = Date.now()): string {
@@ -72,7 +73,7 @@ export function checkPassword(candidate: string): boolean {
 export const sessionCookieOptions = {
   httpOnly: true,
   sameSite: "lax" as const,
-  secure: env.isProduction,
+  secure: env.secureCookies,
   path: "/",
   maxAge: SESSION_DAYS * 86_400,
 };

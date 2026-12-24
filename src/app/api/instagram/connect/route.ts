@@ -13,6 +13,6 @@ export async function GET(req: Request) {
     return NextResponse.redirect(new URL("/settings?error=" + encodeURIComponent("Instagram app credentials are not configured on the server."), req.url));
   const state = randomToken(24);
   const res = NextResponse.redirect(buildAuthorizeUrl(env.instagramAppId!, env.instagramRedirectUri!, state));
-  res.cookies.set(OAUTH_STATE_COOKIE, state, { httpOnly: true, sameSite: "lax", secure: env.isProduction, path: "/", maxAge: 600 });
+  res.cookies.set(OAUTH_STATE_COOKIE, state, { httpOnly: true, sameSite: "lax", secure: env.secureCookies, path: "/", maxAge: 600 });
   return res;
 }

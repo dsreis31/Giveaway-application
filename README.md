@@ -31,27 +31,44 @@ certificate and a verification record for every giveaway.
 
 *(Screenshots use the built-in demo data: fictional accounts.)*
 
-## Getting started
+## Getting started (Windows, runs only on your computer)
+
+You need **Node.js** (LTS, from <https://nodejs.org>) and **Git** (already installed with Claude Code).
+
+**First time** — open *Git Bash* and run:
 
 ```bash
-npm install
-npm run setup   # choose a password; creates .env.local with strong random secrets
-npm run dev     # open http://localhost:3000
+cd ~/Documents
+git clone https://github.com/dsreis31/Giveaway-application.git
 ```
 
-Without Instagram credentials the app runs in **demo mode**: a gold banner and "Demo data" labels
-are shown everywhere, and certificates are watermarked "DEMO · NOT REAL". Demo data is never
-presented as real Instagram data.
+The repository is private, so Git opens a GitHub sign-in window the first time: sign in as dsreis31.
 
-- Connect your real account: [docs/SETUP-INSTAGRAM.md](docs/SETUP-INSTAGRAM.md)
-- Put it online: [docs/DEPLOY.md](docs/DEPLOY.md)
+**Every time** — open `Documents\Giveaway-application` and double-click
+**`Start Giveaway Manager.bat`**. The first start installs and prepares everything (a few minutes);
+after that it opens in seconds. Your browser opens the app; keep the black window open while you
+use it and close it to stop the app.
+
+**Updates** — in Git Bash: `cd ~/Documents/Giveaway-application && git pull`. Your giveaways are kept
+(they live in the `data` folder, which updates never touch).
+
+The app only answers on your own computer (127.0.0.1): nobody else on your Wi-Fi can open it, so it
+doesn't need a password. Until you connect Instagram it runs in **demo mode**: a gold banner and
+"Demo data" labels everywhere, and certificates watermarked "DEMO · NOT REAL".
+
+- Connect @diogoscents: [docs/SETUP-INSTAGRAM.md](docs/SETUP-INSTAGRAM.md)
 - How it's built, research notes, security: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- Optional, if you ever want it online: [docs/DEPLOY.md](docs/DEPLOY.md)
+
+**Back up** the `data` folder now and then (copy it to OneDrive/Google Drive): it holds every
+giveaway and draw record.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Run locally with live reload |
+| `npm run local` | Same as the .bat file: run privately on this computer |
+| `npm run dev` | Developer mode with live reload |
 | `npm test` | Run the automated tests |
 | `npm run build` / `npm start` | Production build / server |
 | `npm run verify -- file.json` | Check a verification file without the app |

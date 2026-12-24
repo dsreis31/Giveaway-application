@@ -108,6 +108,17 @@ describe("InstagramGraphClient.fetchComments", () => {
   });
 });
 
+describe("getProfile", () => {
+  it.each([
+    ["flat", { user_id: "178", username: "diogoscents", account_type: "MEDIA_CREATOR" }],
+    ["data[] (as in Meta's Get started example)", { data: [{ user_id: "178", username: "diogoscents", account_type: "MEDIA_CREATOR" }] }],
+  ])("accepts the %s response shape", async (_n, body) => {
+    const fetchImpl = (async () => json(body)) as unknown as typeof fetch;
+    const client = new InstagramGraphClient({ accessToken: "t", version: "v27.0", fetchImpl, sleep: async () => {} });
+    expect(await client.getProfile()).toMatchObject({ userId: "178", username: "diogoscents", accountType: "MEDIA_CREATOR" });
+  });
+});
+
 describe("OAuth helpers", () => {
   it("builds the Instagram Login authorize URL with the business scopes", () => {
     const u = new URL(buildAuthorizeUrl("123", "https://app.example.com/api/auth/instagram/callback", "st"));

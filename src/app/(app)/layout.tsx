@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireOwnerPage, passwordRequired } from "@/lib/server/auth";
-import { instagramMode, env } from "@/lib/server/env";
+import { env } from "@/lib/server/env";
+import { instagramMode } from "@/lib/server/account";
 import { LogoutButton, Nav } from "@/components/Nav";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   await requireOwnerPage();
   const demo = instagramMode() === "demo";
-  const open = !passwordRequired();
+  const open = !passwordRequired() && !env.localOnly;
   return (
     <>
       <header className="topbar">
@@ -24,8 +25,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {demo ? (
         <div className="banner banner-demo" role="status">
           <div className="container">
-            <strong>DEMO MODE</strong> — no Instagram app is configured, so every post, comment and account here is
-            sample data. Nothing shown is real Instagram data. <Link href="/settings">Set up Instagram →</Link>
+            <strong>DEMO MODE</strong> — Instagram isn&apos;t connected yet, so every post, comment and account here is
+            sample data. Nothing shown is real Instagram data. <Link href="/settings">Connect Instagram →</Link>
           </div>
         </div>
       ) : null}

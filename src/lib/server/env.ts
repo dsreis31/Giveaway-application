@@ -50,19 +50,27 @@ export const env = {
   instagramAppId: process.env.INSTAGRAM_APP_ID?.trim() || null,
   instagramAppSecret: process.env.INSTAGRAM_APP_SECRET?.trim() || null,
   instagramRedirectUri: process.env.INSTAGRAM_REDIRECT_URI?.trim() || null,
-  graphVersion: process.env.INSTAGRAM_GRAPH_VERSION?.trim() || "v24.0",
+  graphVersion: process.env.INSTAGRAM_GRAPH_VERSION?.trim() || "v27.0",
   isProduction: process.env.NODE_ENV === "production",
+  /**
+   * Set by `npm run local` / the Windows launcher: the server listens on 127.0.0.1 only,
+   * so it is reachable from this computer alone and no password is needed.
+   */
+  localOnly: process.env.LOCAL_ONLY === "1",
+  get secureCookies(): boolean {
+    return this.isProduction && !this.localOnly;
+  },
 };
 
 export type InstagramMode = "live" | "demo";
 
-/**
- * "live" when Meta app credentials are configured (and demo mode is not forced).
- * "demo" uses clearly-labelled sample data and never touches Instagram.
- */
-export function instagramMode(): InstagramMode {
-  if (process.env.INSTAGRAM_MODE === "demo") return "demo";
-  return env.instagramAppId && env.instagramAppSecret ? "live" : "demo";
+export function demoForced(): boolean {
+  return process.env.INSTAGRAM_MODE === "demo";
+}
+
+/** App ID + secret present (needed only for the "Connect Instagram" sign-in button, not for a pasted token). */
+export function credentialsConfigured(): boolean {
+  return Boolean(env.instagramAppId && env.instagramAppSecret);
 }
 
 export function oauthConfigured(): boolean {
